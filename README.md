@@ -2,7 +2,7 @@
 
 餐厅送餐系统前端部分，使用React技术栈。
 
-前端部分请切换至[backend]()分支
+后端部分请切换至[backend](https://github.com/smallyunet/food-delivery-system/tree/backend)分支
 
 ## 详情
 
