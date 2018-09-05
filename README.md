@@ -2,7 +2,7 @@
 
 餐厅送餐系统后端部分，使用Spring Boot技术栈。
 
-前端部分请切换至[frontend]()分支
+前端部分请切换至[frontend](https://github.com/smallyunet/food-delivery-system/tree/frontend)分支
 
 ## 详情
 
