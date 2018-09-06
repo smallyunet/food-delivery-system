@@ -18,10 +18,7 @@ public class Order {
     private String buyer_phone;
 
     @Column
-    private String buyer_department;
-
-    @Column
-    private String buyer_room;
+    private String buyer_address;
 
     @Column
     private String buyer_openid;
@@ -44,11 +41,10 @@ public class Order {
     public Order() {
     }
 
-    public Order(String buyer_name, String buyer_phone, String buyer_department, String buyer_room, String buyer_openid, Integer order_amount, Integer order_status, Integer pay_status, Timestamp create_time, Timestamp update_time) {
+    public Order(String buyer_name, String buyer_phone, String buyer_address, String buyer_openid, Integer order_amount, Integer order_status, Integer pay_status, Timestamp create_time, Timestamp update_time) {
         this.buyer_name = buyer_name;
         this.buyer_phone = buyer_phone;
-        this.buyer_department = buyer_department;
-        this.buyer_room = buyer_room;
+        this.buyer_address = buyer_address;
         this.buyer_openid = buyer_openid;
         this.order_amount = order_amount;
         this.order_status = order_status;
@@ -81,20 +77,12 @@ public class Order {
         this.buyer_phone = buyer_phone;
     }
 
-    public String getBuyer_department() {
-        return buyer_department;
+    public String getBuyer_address() {
+        return buyer_address;
     }
 
-    public void setBuyer_department(String buyer_department) {
-        this.buyer_department = buyer_department;
-    }
-
-    public String getBuyer_room() {
-        return buyer_room;
-    }
-
-    public void setBuyer_room(String buyer_room) {
-        this.buyer_room = buyer_room;
+    public void setBuyer_address(String buyer_address) {
+        this.buyer_address = buyer_address;
     }
 
     public String getBuyer_openid() {

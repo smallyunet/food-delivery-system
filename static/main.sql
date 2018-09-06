@@ -1,39 +1,7 @@
-CREATE TABLE `order_master` (
-	`order_id` varchar(32) not null,
-    `buyer_name` varchar(32) not null comment '买家名字',
-    `buyer_phone` varchar(32) not null comment '买家电话',
-
-    `buyer_department` varchar(128) not null comment '公寓地址',
-    `buyer_room` varchar(128) not null comment '房间号码',
-
-    `buyer_openid` varchar(64) not null comment '买家微信openid',
-    `order_amount` decimal(8,2) not null comment '订单总金额',
-    `order_status` tinyint(3) not null default '0' comment '订单状态, 默认为新下单',
-    `pay_status` tinyint(3) not null default '0' comment '支付状态, 默认未支付',
-    `create_time` timestamp not null default current_timestamp comment '创建时间',
-    `update_time` timestamp not null default current_timestamp on update current_timestamp comment '修改时间',
-
-    primary key (`order_id`),
-    key `idx_buyer_openid` (`buyer_openid`)
-) COLLATE='utf8_general_ci';
-
 ### order_status
 ## 0 新下单//待配送
 ## 1 正在配送
 ## 2 已配送
-
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("1", "张三", "15835483015", 23, 521, "abcdefg", 13, 0, 0, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("2", "李四", "15835483015", 23, 522, "a", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("3", "王五", "15835483015", 23, 523, "ab", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("4", "张三", "15835483015", 24, 521, "abc", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("5", "张三", "15835483015", 24, 522, "abcdfg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("6", "张三", "15835483015", 24, 52., "abcdeg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("7", "张三", "15835483015", 25, 523, "abdefg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("8", "张三", "15835483015", 25, 521, "abcdfg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("9", "张三", "15835483015", 25, 525, "abcdeg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("10", "张三", "15835483015", 26, 520, "abdfg", 13, 0, 1, 20180203120306, 20180203120306);
-INSERT INTO order_master(order_id, buyer_name, buyer_phone, buyer_department, buyer_room, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("11", "张三", "15835483015", 26, 521, "abcefg", 13, 0, 1, 20180203120306, 20180203120306);
-
 
 
 CREATE TABLE `order_distribution` (
@@ -45,18 +13,19 @@ CREATE TABLE `order_distribution` (
 ) COLLATE='utf8_general_ci';
 
 CREATE TABLE `sender_info` (
+	`user_id` int(11) primary key auto_increment,
     `sender_openid` varchar(64) not null comment '送家微信openid',
-    `sender_phone` varchar(32) not null comment '送家电话',
+    `sender_phone` varchar(30) not null comment '送家电话',
+    `student_id` int(11),
+    `student_name` varchar(30),
+    `address` varchar(50),
     `create_time` timestamp not null default current_timestamp comment '创建时间',
-    `update_time` timestamp not null default current_timestamp on update current_timestamp comment '修改时间',
-    primary key (`sender_openid`)
+    `update_time` timestamp not null default current_timestamp on update current_timestamp comment '修改时间'
 ) COLLATE='utf8_general_ci';
 
 
 
-
 #### 原sql ##################################################################################
-
 
 create table `product_category` (
     `category_id` int not null auto_increment,
@@ -115,4 +84,20 @@ create table `seller_info` (
     `update_time` timestamp not null default current_timestamp on update current_timestamp comment '修改时间',
     primary key (`id`)
 ) comment '卖家信息表';
+
+
+
+###### test data ############################################
+
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 12, \"room\": 23}", "1", "张三", "15835483015", "abcdefg", 13, 0, 0, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 13, \"room\": 23}", "2", "李四", "15835483015", "a", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 14, \"room\": 23}", "3", "王五", "15835483015", "ab", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 15, \"room\": 24}", "4", "张三", "15835483015", "abc", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 17, \"room\": 23}", "5", "张三", "15835483015", "abcdfg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 17, \"room\": 22}", "6", "张三", "15835483015", "abcdeg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 18, \"room\": 234}", "7", "张三", "15835483015", "abdefg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 18, \"room\": 21}", "8", "张三", "15835483015", "abcdfg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 20, \"room\": 21}", "9", "张三", "15835483015", "abcdeg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 12, \"room\": 23}", "10", "张三", "15835483015", "abdfg", 13, 0, 1, 20180203120306, 20180203120306);
+INSERT INTO order_master(buyer_address, order_id, buyer_name, buyer_phone, buyer_openid, order_amount, order_status, pay_status, create_time, update_time) VALUES ("{\"docu\": 12, \"room\": 24}", "11", "张三", "15835483015", "abcefg", 13, 0, 1, 20180203120306, 20180203120306);
 

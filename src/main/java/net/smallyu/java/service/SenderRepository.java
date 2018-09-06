@@ -10,12 +10,10 @@ import javax.transaction.Transactional;
 import java.util.List;
 
 public interface SenderRepository extends JpaRepository<Sender, String> {
+
     @Modifying
     @Transactional
-    @Query(value = "insert into sender_info(sender_openid, sender_phone) values(?1, ?2)", nativeQuery = true)
-    Integer saveOne(String senderOpenid, String senderPhone);
-
-    @Query(value = "select sender_phone from sender_info where sender_openid = ?1", nativeQuery = true)
-    String findPhoneBySenderOpenid(String senderOpenid);
+    @Query(value = "insert into sender_info(sender_openid, sender_phone, student_id, student_name, address) values(?1, ?2, ?3, ?4, ?5)", nativeQuery = true)
+    Integer saveSender(String senderOpenid, String senderPhone, String studentId, String studentName, String address);
 
 }

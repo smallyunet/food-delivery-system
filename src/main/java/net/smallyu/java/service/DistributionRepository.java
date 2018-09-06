@@ -15,11 +15,4 @@ public interface DistributionRepository extends JpaRepository<Distribution, Stri
     @Transactional
     @Query(value = "insert into order_distribution(order_id, sender_openid) values(?1, ?2)", nativeQuery = true)
     Integer saveOne(String orderId, String senderOpenId);
-
-
-    @Query(value = "select * from order_distribution where sender_openid = ?1", nativeQuery = true)
-    List<Distribution> findByOpenid(String senderOpenid);
-
-    @Query(value = "select sender_openid from order_distribution where order_id = ?1", nativeQuery = true)
-    String getOpenidByOrderid(String orderid);
 }

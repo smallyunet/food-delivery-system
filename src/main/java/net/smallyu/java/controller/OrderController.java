@@ -17,69 +17,11 @@ public class OrderController {
     private OrderRepository orderRepository;
 
     @Autowired
-    private CommodityRepository commodityRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
     private DistributionRepository distributionRepository;
 
     @Autowired
     private SenderRepository senderRepository;
 
-    /**
-     * 查询所有未配送的订单
-     * @return
-     */
-    @RequestMapping("/findAllOrder")
-    public Map findAll() {
-        List<Order> orders = new ArrayList<>();
-        orders = orderRepository.findAll();
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(!orders.isEmpty()) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("data", orders);
-        return returnContent;
-    }
-
-    /**
-     * 通过订单id查询商品栏目和价格
-     * @param orderId
-     * @return
-     */
-    @RequestMapping("/findInfoByOrderId")
-    public Map findCommodityByOrder_id(@RequestParam(value="orderId") String orderId) {
-        Commodity commodity = commodityRepository.findByOrderId(orderId);
-        Product product = productRepository.findByProductId(commodity.getProduct_id());
-        Category category = categoryRepository.findByCategoryType(product.getCategory_type());
-
-        Map data = new HashMap();
-        data.put("category_name", category.getCategory_name());
-        data.put("product_name", commodity.getProduct_name());
-        data.put("product_price", commodity.getProduct_price());
-
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(!data.isEmpty()) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("data", data);
-        return returnContent;
-    }
 
     /**
      * 通过订单id和送餐者id写数据表
@@ -107,148 +49,13 @@ public class OrderController {
     }
 
     /**
-     * 登记送餐者信息
-     * @param openid
-     * @param phone
-     * @return
-     */
-    @RequestMapping("/saveSender")
-    public Map saveSender(@RequestParam(value="openid") String openid, @RequestParam(value="phone") String phone) {
-
-        int result = senderRepository.saveOne(openid, phone);
-
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(result == 1) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        return returnContent;
-    }
-
-    /**
-     * 通过sender_openid获取手机号
-     * @param openid
-     * @return
-     */
-    @RequestMapping("/getPhoneByOpenid")
-    public Map getPhoneByOpenid(@RequestParam(value="openid") String openid) {
-
-        String result = senderRepository.findPhoneBySenderOpenid(openid);
-
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(result != null) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("phone", result);
-        return returnContent;
-    }
-
-    /**
-     * 通过订单id获取配送该订单的sender_id
-     * @param orderid
-     * @return
-     */
-    @RequestMapping("/getOpenidByOrderid")
-    public Map saveSender(@RequestParam(value="orderid") String orderid) {
-
-        String result = distributionRepository.getOpenidByOrderid(orderid);
-
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(result != null) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("sender_openid", result);
-        return returnContent;
-    }
-
-    /**
-     * 获取配送者送过哪些订单，返回distribution
-     * @param openid
-     * @return
-     */
-    @RequestMapping("/findOrderByOpenid")
-    public Map findOrderByOpenid(@RequestParam(value="openid") String openid) {
-        List<Distribution> distributions = new ArrayList<>();
-        distributions = distributionRepository.findByOpenid(openid);
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(!distributions.isEmpty()) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("data", distributions);
-        return returnContent;
-    }
-
-    /**
-     * 通过订单id获取订单
-     * @param orderid
-     * @return
-     */
-    @RequestMapping("/findOrderByOrderId")
-    public Map findOrderByOrderId(@RequestParam(value="orderid") String orderid) {
-        List<Order> orders = new ArrayList<>();
-        orders = orderRepository.findOrderById(orderid);
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(!orders.isEmpty()) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("data", orders);
-        return returnContent;
-    }
-
-    /**
-     * 通过配送者id查询出送过哪些订单信息，返回order
+     * 用户页面使用，通过配送者id查询出送过哪些订单信息，用于统计
      * @param openid
      * @return
      */
     @RequestMapping("/findByOpenid")
     public Map findCountByOpenid(@RequestParam(value="openid") String openid) {
         List<Map> result = orderRepository.findByOpenid(openid);
-
-        Map returnContent = new HashMap();
-        int code = -1;
-        String msg = "失败";
-        if(!result.isEmpty()) {
-            code = 0;
-            msg = "成功";
-        }
-        returnContent.put("code", code);
-        returnContent.put("msg", msg);
-        returnContent.put("data", result);
-        return returnContent;
-    }
-
-    /**
-     * 获取订餐者所有订单信息
-     * @param openid
-     * @return
-     */
-    @RequestMapping("/findOrderByBuyerOpenid")
-    public Map findOrderByBuyerOpenid(@RequestParam(value="openid") String openid) {
-        List<Order> result = orderRepository.findByBuyer(openid);
 
         Map returnContent = new HashMap();
         int code = -1;
@@ -306,5 +113,88 @@ public class OrderController {
         returnContent.put("msg", msg);
         returnContent.put("data", result);
         return returnContent;
+    }
+
+
+    @RequestMapping("/saveSender")
+    public Map saveSender(@RequestParam(value="senderOpenid") String senderOpenid, @RequestParam(value="senderPhone") String senderPhone, @RequestParam(value="studentId") String studentId, @RequestParam(value="studentName") String studentName, @RequestParam(value="address") String address) {
+
+        int result = senderRepository.saveSender(senderOpenid, senderPhone, studentId, studentName, address);
+
+        Map returnContent = new HashMap();
+        int code = -1;
+        String msg = "失败";
+        if(result == 1) {
+            code = 0;
+            msg = "成功";
+        }
+        returnContent.put("code", code);
+        returnContent.put("msg", msg);
+        return returnContent;
+    }
+
+    @RequestMapping("/findOrder")
+    public Map findOrder() {
+        this.checkOrder();
+
+        List<Map> result = orderRepository.findOrder();
+        Map returnContent = new HashMap();
+        int code = -1;
+        String msg = "失败";
+        if(!result.isEmpty()) {
+            code = 0;
+            msg = "成功";
+        }
+        returnContent.put("code", code);
+        returnContent.put("msg", msg);
+        returnContent.put("data", result);
+        return returnContent;
+    }
+
+    @RequestMapping("/findOrderBySenderOpenid")
+    public Map findOrderBySenderOpenid(@RequestParam(value="senderOpenid") String senderOpenid) {
+        List<Map> result = orderRepository.findOrderBySenderOpenid(senderOpenid);
+        Map returnContent = new HashMap();
+        int code = -1;
+        String msg = "失败";
+        if(!result.isEmpty()) {
+            code = 0;
+            msg = "成功";
+        }
+        returnContent.put("code", code);
+        returnContent.put("msg", msg);
+        returnContent.put("data", result);
+        return returnContent;
+    }
+
+    @RequestMapping("/findOrderByBuyerOpenid")
+    public Map findOrderByBuyerOpenid(@RequestParam(value="buyerOpenid") String buyerOpenid) {
+        this.checkOrder();
+
+        List<Map> result = orderRepository.findOrderByBuyerOpenid(buyerOpenid);
+        Map returnContent = new HashMap();
+        int code = -1;
+        String msg = "失败";
+        if(!result.isEmpty()) {
+            code = 0;
+            msg = "成功";
+        }
+        returnContent.put("code", code);
+        returnContent.put("msg", msg);
+        returnContent.put("data", result);
+        return returnContent;
+    }
+
+    @RequestMapping("/openid")
+    public String openid(@RequestParam(value="code") String code) {
+        return code;
+    }
+
+    public void checkOrder() {
+        Calendar now = Calendar.getInstance();
+        int year = now.get(Calendar.YEAR);
+        int month = now.get(Calendar.MONTH) + 1;
+        int day = now.get(Calendar.DAY_OF_MONTH);
+        orderRepository.checkOrder(year, month, day);
     }
 }
