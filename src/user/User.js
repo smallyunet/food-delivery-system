@@ -30,6 +30,7 @@ class User extends React.Component {
           if(dateTemp.getFullYear() === _this.state.date.getFullYear() && dateTemp.getMonth() === _this.state.date.getMonth()) {
             num++
           }
+          return 0
         })
         _this.setState({
           orderList: json.data,
@@ -48,6 +49,7 @@ class User extends React.Component {
       if(dateTemp.getFullYear() === value.getFullYear() && dateTemp.getMonth() === value.getMonth()) {
         num++
       }
+      return 0
     })
     this.setState({ date: value, listNum: num });
   };

@@ -1,9 +1,8 @@
 import React from 'react';
-import { Drawer, List, NavBar, Icon, Modal, Toast, Menu, ActivityIndicator } from 'antd-mobile';
+import { List, NavBar, Modal, Menu, ActivityIndicator } from 'antd-mobile';
 import { withCookies} from 'react-cookie';
 import './MyList.css'
 import { observer } from 'mobx-react'
-import { observable, computed, action } from 'mobx';
 
 const Item = List.Item;
 const Brief = Item.Brief;
@@ -44,30 +43,14 @@ class MyList extends React.Component {
 
   componentWillReceiveProps() {
     this.getOrderList()
+    this.getMyListNum()
   }
 
   getOrderList() {
-    fetch(`/order/findOrderByOpenid?openid=${this.state.openid}`)
+    fetch(`/order/findOrderBySenderOpenid?senderOpenid=${this.state.openid}`)
     .then(response => {
       return response.json()
     }).then(json => {
-      let listNumCounter = 0
-
-      // console.log(json)
-      // 再次发送请求，获取其它参数
-      json.data.map(i => {
-        // console.log(i)
-
-        fetch('/order/findOrderByOrderId?orderid=' + i.orderId)
-          .then(response => {
-            return response.json()
-          }).then(json => {
-            console.log(json)
-            // console.log(json.data)
-            Object.assign(i, json.data[0])
-            this.setState({ reflesh: 0 }) // 保留
-          })
-        })
         
       this.setState({ 
         orderList: json.data
@@ -137,7 +120,6 @@ class MyList extends React.Component {
   }
 
   render() {
-    this.getMyListNum()
 
     // console.log(this.state.orderList)
     // console.log(this.props.mobx.myListNum)
@@ -186,12 +168,12 @@ class MyList extends React.Component {
                 return(<Item
                   multipleLine
                   onClick={() => {
-                    this.orderHandler(v.buyer_name, v.order_id)
+                    // this.orderHandler(v.buyer_name, v.order_id)
                   }}
                   key={i}
                 >
-                  {v.category_name} {v.product_name}
-                  <Brief>{v.buyer_department}号楼 {v.buyer_room}房间 {v.buyer_name}</Brief>
+                {v.order_id}号订单 {v.category_name} {v.product_name}
+                  <Brief>{JSON.parse(v.buyer_address).docu}楼 {JSON.parse(v.buyer_address).room}房间 {v.buyer_name} </Brief>
                 </Item>)
               }
           })

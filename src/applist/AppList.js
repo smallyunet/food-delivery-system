@@ -1,5 +1,5 @@
 import React from 'react';
-import { Drawer, List, NavBar, Icon, Modal, Toast } from 'antd-mobile';
+import { Drawer, List, NavBar, Modal, Toast } from 'antd-mobile';
 import { withCookies } from 'react-cookie';
 import './AppList.css'
 
@@ -26,25 +26,16 @@ class AppList extends React.Component {
     this.getOrderList()
   }
 
+  componentWillReceiveProps() {
+    this.getOrderList()
+  }
+
   getOrderList() {
     // 发送请求
-    fetch('/order/findAllOrder')
+    fetch('/order/findOrder')
       .then(response => {
         return response.json()
       }).then(json => {
-
-        // 再次发送请求，获取其它参数
-        json.data.map(i => {
-          fetch('/order/findInfoByOrderId?orderId=' + i.order_id)
-            .then(response => {
-              return response.json()
-            }).then(json => {
-              // console.log(json.data)
-              Object.assign(i, json.data)
-              this.setState({ reflesh: 0 })
-            })
-        })
-
         this.setState({ orderList: json.data })
       }).catch(ex => {
         console.log('parsing failed', ex)
@@ -93,9 +84,7 @@ class AppList extends React.Component {
 
     let departmentSet = new Set()
     this.state.orderList.map(i => {
-      if(i.order_status === 0 && i.pay_status === 1) {
-        departmentSet.add(i.buyer_department)
-      }
+      departmentSet.add(JSON.parse(i.buyer_address).docu)
     })
     let departmentArr = Array.from(departmentSet).sort()
 
@@ -120,7 +109,7 @@ class AppList extends React.Component {
 
     return (
       <div style={{ height: '100%' }}>
-        <NavBar leftContent="列表" onLeftClick={() => this.onDock('docked')}>
+        <NavBar leftContent="筛选" onLeftClick={() => this.onDock('docked')}>
           待配送订单列表
         </NavBar>
         <Drawer
@@ -134,7 +123,7 @@ class AppList extends React.Component {
           <List className="my-list">
             {
               this.state.orderList.map((v, i) => {
-                if (v.order_status === 0 && v.pay_status === 1 && (this.state.departmentId == -1 || this.state.departmentId == v.buyer_department)) {
+                if (this.state.departmentId == -1 || this.state.departmentId == JSON.parse(v.buyer_address).docu) {
                   return (<Item
                     multipleLine
                     onClick={() => {
@@ -142,8 +131,8 @@ class AppList extends React.Component {
                     }}
                     key={i}
                   >
-                    {v.category_name} {v.product_name}
-                    <Brief>{v.buyer_department}号楼 {v.buyer_room}房间 {v.buyer_name}</Brief>
+                  {v.order_id}号订单 {v.category_name} {v.product_name}
+                    <Brief>{JSON.parse(v.buyer_address).docu}楼 {JSON.parse(v.buyer_address).room}房间 {v.buyer_name} </Brief>
                   </Item>)
                 }
               })

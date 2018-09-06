@@ -6,7 +6,6 @@ import User from '../user/User'
 import { withCookies} from 'react-cookie';
 import { withRouter } from "react-router-dom";
 import './AppTab.css'
-import { observer } from 'mobx-react'
 import { observable, computed, action } from 'mobx';
 
 // mobx
@@ -105,7 +104,7 @@ class AppTab extends React.Component {
             }}
             data-seed="logId1"
           >
-            <AppList />
+            <AppList mobx={store} />
           </TabBar.Item>
 
           <TabBar.Item

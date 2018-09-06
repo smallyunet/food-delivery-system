@@ -2,6 +2,7 @@ import React from 'react';
 import { List, InputItem, Toast, Button, WhiteSpace, NavBar } from 'antd-mobile';
 import { withCookies} from 'react-cookie';
 import { withRouter } from "react-router-dom";
+import { createForm } from 'rc-form';
 
 class Login extends React.Component {
   
@@ -50,6 +51,19 @@ class Login extends React.Component {
   }
 
   submitHandler() {
+    // 获取信息
+    let openid, phone, studentId, studentName, address
+    openid = this.state.openid
+    phone = this.state.value
+    this.props.form.validateFields((error, value) => {
+      studentId = value.studentId
+      studentName = value.studentName
+      address = value.address
+    })
+    if(!openid || !phone || !studentId || !studentName || !address) {
+      Toast.info('请填写所有表单', 1)
+    }
+
     const { cookies } = this.props;
     let setDate = new Date()
     setDate.setMonth(setDate.getMonth() + 3)
@@ -57,11 +71,10 @@ class Login extends React.Component {
     // 输入正确
     if (this.state.hasError === false) {
       // 发送请求到接口，储存数据
-      fetch(`/order/saveSender?openid=${this.state.openid}&phone=${this.state.value}`)
+      fetch(`/order/saveSender?senderOpenid=${openid}&senderPhone=${phone}&studentId=${studentId}&studentName=${studentName}&address=${address}`)
       .then(function(response) {
         return response.json()
       }).then(function(json) {
-        // console.log('parsed json', json)
         // 储存cookie
         if(json.code === 0) {
           cookies.set('logined', 'true', {
@@ -74,7 +87,7 @@ class Login extends React.Component {
           _this.onErrorClick()
         }
       }).catch(function(ex) {
-        console.log('parsing failed', ex)
+        Toast.info('系统错误，请稍后再试', 1)
       })
     } else {
       this.onErrorClick()
@@ -82,11 +95,12 @@ class Login extends React.Component {
   }
 
   render() {
+    const { getFieldProps } = this.props.form;
     return (
       <div>
         <NavBar mode="dark">登记信息</NavBar>
         <WhiteSpace size="xl" />
-        <List renderHeader={() => '请登记您的手机号（微信同号），佣金将下发至该手机号码'}>
+        <List renderHeader={() => '请登记您的支付宝账号（手机号），佣金将下发至支付宝'}>
           <InputItem
             type="phone"
             placeholder="11位数字"
@@ -94,8 +108,25 @@ class Login extends React.Component {
             onErrorClick={this.onErrorClick}
             onChange={this.onChange}
             value={this.state.value}
-          >手机号码</InputItem>
+          >支付宝账号（手机号码）</InputItem>
         </List>
+        <WhiteSpace />
+
+        <List renderHeader={() => '请输入其它必要信息，您送餐我们更加放心'}>
+          <InputItem
+            {...getFieldProps('studentName')}
+            placeholder=""
+          >姓名</InputItem>
+          <InputItem
+            {...getFieldProps('studentId')}
+            placeholder=""
+          >学生证号码</InputItem>
+          <InputItem
+            {...getFieldProps('address')}
+            placeholder="xx楼xxx宿舍"
+          >楼号与宿舍号</InputItem>
+        </List>
+
         <WhiteSpace size="xl" />
         <Button type="primary" onClick={this.submitHandler.bind(this)}>提交</Button>
       </div>
@@ -103,4 +134,4 @@ class Login extends React.Component {
   }
 }
 
-export default  withRouter(withCookies(Login));
+export default  withRouter(withCookies(createForm()(Login)));

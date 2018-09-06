@@ -1,5 +1,5 @@
 import React from 'react';
-import { Drawer, List, NavBar, Icon, Modal, Toast, Menu, ActivityIndicator } from 'antd-mobile';
+import { List, NavBar, Modal, Toast, Menu, ActivityIndicator } from 'antd-mobile';
 import { withCookies} from 'react-cookie';
 import './Client.css'
 
@@ -20,14 +20,13 @@ const data = [
 class Client extends React.Component {
   constructor(props) {
     super(props);
-    const { cookies } = this.props
     this.state = {
       orderList: [],
       departmentId: -1,
       initData: '',
       show: false,
       myListType: 1,
-      openid: cookies.get('openid'),
+      openid: 'ab',
       reflesh: 0,
     };
 
@@ -39,58 +38,23 @@ class Client extends React.Component {
     const { cookies } = this.props;
     let setDate = new Date()
     setDate.setMonth(setDate.getMonth() + 3)
-    cookies.set('openid', 'abcdfg', {
+    cookies.set('openid', 'ab', {
       path: '/',
       expires: setDate
     })
     this.getOrderList()
   }
 
-  componentWillReceiveProps() {
-    this.getOrderList()
-  }
-
   getOrderList() {
-    fetch(`/order/findOrderByBuyerOpenid?openid=${this.state.openid}`)
+    fetch(`/order/findOrderByBuyerOpenid?buyerOpenid=${this.state.openid}`)
     .then(response => {
       return response.json()
     }).then(json => {
-      // console.log(json)
-      // 再次发送请求，获取其它参数
-      json.data.map(i => {
-        fetch('/order/findInfoByOrderId?orderId=' + i.order_id)
-          .then(response => {
-            return response.json()
-          }).then(json => {
-            // console.log(json.data)
-            Object.assign(i, json.data)
-            this.setState({ reflesh: 0 })
-          })
+        
+      this.setState({ 
+        orderList: json.data
       })
 
-      json.data.map(i => {
-        fetch('/order/getOpenidByOrderid?orderid=' + i.order_id)
-          .then(response => {
-            return response.json()
-          }).then(json => {
-            Object.assign(i, json)
-            // console.log(json.data)
-            if(json.code == 0) {
-              fetch('/order/getPhoneByOpenid?openid=' + json.sender_openid)
-                .then(response => {
-                  return response.json()
-                }).then(json => {
-                  // console.log(json.data)
-                  Object.assign(i, json)
-                  this.setState({ reflesh: 0 })
-                })
-            }
-            this.setState({ reflesh: 0 })
-          })
-      })
-
-      this.setState({ orderList: json.data })
-      // console.log(json.data)
     }).catch(ex => {
       console.log('parsing failed', ex)
     })
@@ -120,6 +84,8 @@ class Client extends React.Component {
   }
 
   onChange = (value) => {
+    this.getOrderList()
+
     let label = '';
     data.forEach((dataItem) => {
       if (dataItem.value === value[0]) {
@@ -179,7 +145,7 @@ class Client extends React.Component {
       </div>
     );
 
-    console.log(this.state.orderList)
+    // console.log(this.state.orderList)
 
     return (
       <div style={{ height: '100%' }}>
@@ -211,8 +177,8 @@ class Client extends React.Component {
                   }}
                   key={i}
                 >
-                  {v.category_name} {v.product_name} 
-                  <Brief>手机号码{v.phone}于{new Date(v.update_time).getHours()}:{new Date(v.update_time).getMinutes()}接单</Brief>
+                  {v.order_id}号订单 {v.category_name} {v.product_name}
+                  <Brief>手机号码 {v.buyer_phone} 于 {new Date(v.update_time).getHours()}:{new Date(v.update_time).getMinutes()} 接单</Brief>
                 </Item>)
               }
           })
